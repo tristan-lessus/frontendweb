@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TLESSUS TECH BLACK HAT ACADEMY</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Courier New', monospace;
+    background: #050505;
+    color: #00ff00;
+}
+
+/* HEADER */
+header {
+    text-align: center;
+    padding: 80px 20px;
+    background: radial-gradient(circle, #200000, #050505);
+}
+
+h1 {
+    font-size: 3em;
+    color: #00ff00;
+    text-shadow: 0 0 20px #00ff00, 0 0 40px #00ff00;
+    letter-spacing: 3px;
+}
+
+.tagline {
+    color: #a855f7;
+    margin-top: 15px;
+    font-size: 1.2em;
+    text-shadow: 0 0 10px #a855f7;
+}
+
+/* BUTTONS */
+.buttons {
+    margin-top: 30px;
+}
+
+button {
+    padding: 12px 25px;
+    margin: 10px;
+    background: transparent;
+    color: #00ff00;
+    border: none;
+    border-top: 2px solid transparent;
+    border-image: linear-gradient(to right, #00ff00, red);
+    border-image-slice: 1;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    box-shadow: 0 0 15px red, 0 0 25px red;
+    border-top: 2px solid red;
+    color: red;
+}
+
+/* SECTION TITLE */
+.section-title {
+    text-align: center;
+    margin-top: 50px;
+    font-size: 1.5em;
+    color: #00ff00;
+    text-shadow: 0 0 10px #00ff00;
+}
+
+/* COURSES GRID */
+.courses {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 25px;
+    padding: 40px;
+}
+
+/* CARD */
+.card {
+    background: #0a0a0a;
+    border: 1px solid red;
+    padding: 20px;
+    transition: 0.3s;
+    position: relative;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 15px red;
+}
+
+/* TEXT */
+.card h3 {
+    color: #00ff00;
+}
+
+.card p {
+    color: #a855f7;
+}
+
+.price {
+    color: red;
+    margin: 10px 0;
+}
+
+/* TOP LINE */
+.card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: red;
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #555;
+    border-top: 1px solid #111;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>TLESSUS TECH BLACK HAT ACADEMY</h1>
+    <p class="tagline">Learn. Hack. Dominate.</p>
+
+    <div class="buttons">
+        <button onclick="scrollToCourses()">Browse Courses</button>
+        <button onclick="scrollToCourses()">Start Learning</button>
+    </div>
+</header>
+
+<h2 class="section-title">AVAILABLE COURSES</h2>
+
+<section class="courses">
+
+    <div class="card">
+        <h3>Ethical Hacking</h3>
+        <p>Learn real-world penetration testing & security skills.</p>
+        <button onclick="openCourse('Ethical hacking')">Enroll</button>
+    </div>
+
+    <div class="card">
+        <h3>Web Security</h3>
+        <p>Understand vulnerabilities & secure applications.</p>
+        <button onclick="openCourse('Web Security')">Enroll</button>
+    </div>
+
+    <div class="card">
+        <h3>Networking Mastery</h3>
+        <p>Deep dive into systems & infrastructure.</p>
+        <button onclick="openCourse('Networking Mastery')">Enroll</button>
+    </div>
+
+</section>
+
+<footer>
+    © 2026 TLESSUS TECH — All Rights Reserved
+</footer>
+
+<!-- STEP 2 JAVASCRIPT -->
+<script>
+function openCourse(courseName) {
+
+    localStorage.setItem("selectedCourse", courseName);
+
+    window.location.href = "course.html";
+}
+</script>
+
+<script>
+function scrollToCourses() {
+    document.querySelector(".courses").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+</script>
+    
+</body>
+</html>

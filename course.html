@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Course</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Courier New', monospace;
+    background: #050505;
+    color: #00ff00;
+    display: flex;
+    height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 260px;
+    background: #0a0a0a;
+    padding: 20px;
+    border-right: 1px solid red;
+    overflow-y: auto;
+}
+
+.sidebar h2 {
+    color: #00ff00;
+    margin-bottom: 20px;
+}
+
+.module {
+    padding: 10px;
+    margin-bottom: 10px;
+    color: #a855f7;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: 0.3s;
+}
+
+.module:hover {
+    background: #111;
+    border-left: 2px solid red;
+}
+
+.module.active {
+    border-left: 2px solid red;
+    color: #00ff00;
+}
+
+/* CONTENT */
+.content {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+}
+
+h1 {
+    color: #00ff00;
+}
+
+.lesson {
+    margin-top: 20px;
+    color: #ccc;
+    line-height: 1.6;
+}
+
+/* BACK BUTTON */
+.back-btn {
+    margin-bottom: 20px;
+    padding: 8px 15px;
+    background: transparent;
+    border: 1px solid red;
+    color: #00ff00;
+    cursor: pointer;
+}
+
+.back-btn:hover {
+    background: red;
+    color: black;
+    box-shadow: 0 0 10px red;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Modules</h2>
+    <div id="modules"></div>
+</div>
+
+<div class="content">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+    <h1 id="courseTitle"></h1>
+    <div id="lessonContent" class="lesson">
+        Select a module to begin.
+    </div>
+</div>
+
+<script>
+let courses = JSON.parse(localStorage.getItem("courses")) || {};
+
+Object.keys(courses).forEach(course => {
+    courses[course].modules.forEach(mod => {
+        if (mod.price === undefined) {
+            mod.price = 0;
+        }
+        if (mod.free === undefined) {
+            mod.free = true;
+        }
+    });
+});
+
+localStorage.setItem("courses", JSON.stringify(courses));
+    
+// 1. Get courses from localStorage
+const selected = localStorage.getItem("selectedCourse");
+const course = courses[selected];
+
+const titleEl = document.getElementById("courseTitle").innerText =
+selected || "Course not found";
+const moduleDiv = document.getElementById("modules");
+const contentEl = document.getElementById("lessonContent");
+
+// 2. Clear content before loading
+if (moduleDiv) moduleDiv.innerHTML = "";
+
+if (!course) {
+    if (titleEl) titleEl.innerText = "Course not found";
+} else {
+    if (titleEl) titleEl.innerText = course.title;
+
+    if (course.modules && course.modules.length > 0) {
+        course.modules.forEach((mod, index) => {
+            const el = document.createElement("div");
+            el.className = "module";
+            el.innerText =
+    mod.name +
+    (mod.free
+        ? " (FREE)"
+        : " 🔒 Ksh " + (mod.price || 0));
+
+            el.onclick = () => {
+
+    document
+        .querySelectorAll(".module")
+        .forEach(m => m.classList.remove("active"));
+
+    el.classList.add("active");
+
+    let unlocked =
+        JSON.parse(localStorage.getItem("unlockedModules")) || {};
+
+    let isUnlocked =
+        unlocked[selected] &&
+        unlocked[selected].includes(index);
+
+    // ===== FREE OR UNLOCKED =====
+    if (mod.free || isUnlocked) {
+
+        contentEl.innerHTML = `
+            <h2>${mod.name}</h2>
+
+            <div>
+                ${mod.content}
+            </div>
+        `;
+
+    }
+
+    // ===== LOCKED =====
+    else {
+
+        contentEl.innerHTML = `
+            <h2 style="color:red;">
+                🔒 Locked Module
+            </h2>
+
+            <p>
+                This module costs Ksh ${mod.price || 0}
+            </p>
+
+            <input
+                id="phone"
+                placeholder="07XXXXXXXX"
+                style="
+                    padding:10px;
+                    width:80%;
+                    margin-top:10px;
+                "
+            >
+
+            <br><br>
+
+            <button id="payBtn">
+                Pay & Unlock
+            </button>
+        `;
+
+        }
+    };
+
+            moduleDiv.appendChild(el);
+        });
+
+        // Automatically click the first module to show content
+        if (moduleDiv.firstChild) moduleDiv.firstChild.click();
+    } else {
+        if (contentEl) contentEl.innerHTML = "No modules found for this course.";
+    }
+}
+
+// These functions are now reachable because the syntax error is gone
+function goBack() {
+    window.location.href = "index.html";
+}
+
+function unlockModule(index) {
+
+    let unlocked =
+        JSON.parse(localStorage.getItem("unlockedModules")) || {};
+
+    if (!unlocked[selected]) {
+        unlocked[selected] = [];
+    }
+
+    if (!unlocked[selected].includes(index)) {
+        unlocked[selected].push(index);
+    }
+
+    localStorage.setItem(
+        "unlockedModules",
+        JSON.stringify(unlocked)
+    );
+
+    // reopen clicked module
+    document.querySelectorAll(".module")[index].click();
+}
+
+    function payModule(index, price) {
+    const confirmPay = confirm("Pay Ksh " + price + " to unlock this module?");
+
+    if (!confirmPay) return;
+
+    // simulate payment
+    alert("Payment successful!");
+
+    unlockModule(index);
+}
+    
+function payWithMpesa(phone, amount, index) {
+
+    fetch("http://127.0.0.1:3000/pay", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            phone: phone,
+            amount: amount
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert("Payment successful!");
+            unlockModule(index);
+        } else {
+            alert("Payment failed");
+        }
+    })
+    .catch(() => alert("Server error"));
+    console.log(contentEl);
+}
+    function goBack() {
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

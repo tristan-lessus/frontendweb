@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel</title>
+
+<style>
+body {
+    font-family: monospace;
+    background: #050505;
+    color: #00ff00;
+    padding: 20px;
+}
+
+/* INPUTS */
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    background: #0a0a0a;
+    border: 1px solid red;
+    color: #00ff00;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: transparent;
+    border: 1px solid red;
+    color: #00ff00;
+    cursor: pointer;
+}
+
+button:hover {
+    background: red;
+    color: black;
+}
+
+/* BOX */
+.box {
+    margin-top: 30px;
+    padding: 20px;
+    border: 1px solid #111;
+}
+</style>
+</head>
+
+<body>
+
+<h1>ADMIN PANEL</h1>
+
+<div class="box">
+    <h2>Add Course</h2>
+    <input id="courseName" placeholder="Course Name">
+    <button onclick="addCourse()">Add Course</button>
+</div>
+
+<div class="box">
+    <h2>Add Module</h2>
+    <input id="moduleCourse" placeholder="Course Name (exact)">
+    <input id="moduleName" placeholder="Module Name">
+    <textarea id="moduleContent" placeholder="Lesson content"></textarea>
+    <input id="modulePrice" placeholder="Price (leave empty if free)">
+    <button onclick="addModule()">Add Module</button>
+</div>
+
+<h2 class="section-title">Manage Modules</h2>
+<div id="adminModuleList"></div>
+
+  <div class="box">
+    <h2>Manage Modules</h2>
+
+    <input id="manageCourse" placeholder="Course Name">
+    <button onclick="loadModules()">Load Modules</button>
+
+    <div id="moduleList"></div>
+</div>
+    
+js
+<script>
+    // 1. ADD COURSE
+    window.addCourse = function() {
+        const name = document.getElementById("courseName").value;
+        if (!name) return alert("Please enter a course name");
+
+        let courses = JSON.parse(localStorage.getItem("courses")) || {};
+        if (!courses[name]) {
+            courses[name] = { title: name, modules: [] };
+            localStorage.setItem("courses", JSON.stringify(courses));
+            alert("Course Added: " + name);
+            document.getElementById("courseName").value = ""; 
+            displayModules(); 
+        } else {
+            alert("Course already exists!");
+        }
+    };
+
+    // 2. ADD MODULE
+    window.addModule = function() {
+        const courseName = document.getElementById("moduleCourse").value;
+        const modName = document.getElementById("moduleName").value;
+const modContent = document.getElementById("moduleContent").value;
+
+        if (!courseName || !modName) return alert("Fill in Course Name and Module Name");
+
+        let courses = JSON.parse(localStorage.getItem("courses")) || {};
+
+        if (courses[courseName]) {
+const price = document.getElementById("modulePrice").value;
+
+courses[courseName].modules.push({
+    name: modName,
+    content: modContent,
+    free: price === "" || price === "0",
+    price: price ? Number(price) : 0
+});
+            localStorage.setItem("courses", JSON.stringify(courses));
+            alert("Module Added!");
+            document.getElementById("moduleName").value = "";
+            document.getElementById("moduleContent").value = "";
+            displayModules(); 
+        } else {
+            alert("Course '" + courseName + "' not found! Make sure you typed the name exactly.");
+        }
+    };
+
+    // 3. DELETE MODULE
+    window.deleteModule = function(courseName, moduleIndex) {
+        let courses = JSON.parse(localStorage.getItem("courses")) || {};
+        if (courses[courseName] && courses[courseName].modules) {
+            courses[courseName].modules.splice(moduleIndex, 1);
+            localStorage.setItem("courses", JSON.stringify(courses));
+            displayModules(); 
+        }
+    };
+
+    // 4. SHOW LIST
+    window.displayModules = function() {
+        const courses = JSON.parse(localStorage.getItem("courses")) || {};
+        const listDiv = document.getElementById("adminModuleList");
+        if (!listDiv) return;
+        listDiv.innerHTML = "";
+        for (let name in courses) {
+            let html = `<h3>${name}</h3>`;
+            courses[name].modules.forEach((mod, i) => {
+                html += `<div style="display:flex; justify-content:space-between; background:#222; padding:10px; margin:5px; border:1px solid #333;">
+                    <span>${mod.name}</span>
+                    <button onclick="deleteModule('${name}', ${i})" style="background:red; color:white; border:none; cursor:pointer;">DELETE</button>
+                </div>`;
+            });
+            listDiv.innerHTML += html;
+        }
+    };
+
+    function loadModules() {
+    const courseName = document.getElementById("manageCourse").value;
+    let courses = JSON.parse(localStorage.getItem("courses")) || {};
+
+    const listDiv = document.getElementById("moduleList");
+    listDiv.innerHTML = "";
+
+    if (!courses[courseName]) {
+        alert("Course not found");
+        return;
+    }
+
+    courses[courseName].modules.forEach((mod, index) => {
+
+        const div = document.createElement("div");
+        div.style.border = "1px solid red";
+        div.style.padding = "10px";
+        div.style.marginTop = "10px";
+
+        div.innerHTML = `
+            <p><b>${mod.name}</b></p>
+            <input id="price-${index}" placeholder="Price" value="${mod.price || 0}">
+            <button onclick="saveModule('${courseName}', ${index})">Save</button>
+            <button onclick="deleteModule('${courseName}', ${index})">Delete</button>
+        `;
+
+        listDiv.appendChild(div);
+    });
+}
+
+    function saveModule(courseName, index) {
+    let courses = JSON.parse(localStorage.getItem("courses")) || {};
+
+    const price = document.getElementById(`price-${index}`).value;
+
+    courses[courseName].modules[index].price = Number(price);
+    courses[courseName].modules[index].free = price == 0;
+
+    localStorage.setItem("courses", JSON.stringify(courses));
+
+    alert("Module updated!");
+}
+
+    function deleteModule(courseName, index) {
+    let courses = JSON.parse(localStorage.getItem("courses")) || {};
+
+    courses[courseName].modules.splice(index, 1);
+
+    localStorage.setItem("courses", JSON.stringify(courses));
+
+    loadModules();
+}
+    displayModules();
+</script>
+
+<div style="padding: 20px; margin-top: 20px; border: 1px solid #00ff00; background: #111;">
+    <h2 style="color: #00ff00;">Manage Modules</h2>
+    <div id="adminModuleList"></div>
+</div>
+    
+</body>
+</html>
